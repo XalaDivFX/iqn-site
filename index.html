@@ -45,6 +45,7 @@ td input{width:100%}
   <span style="flex:1"></span>
   <button id="bAr">عربي</button><button id="bEn">EN</button>
   <button id="bPng">PNG</button><button id="bPdf">PDF</button>
+  <button id="bSync" style="background:#14532d;color:#fff;border-color:#14532d">تحديث</button><input id="cfKey" type="password" autocomplete="off" placeholder="READ_KEY" style="max-width:150px">
 </div>
 <div class="card"><div class="grid" id="inp"></div></div>
 <div class="tabs" id="tabs"></div>
@@ -83,11 +84,13 @@ Object.assign(TXT.en,{ptb:"Points before spread",psp:"Spread amount",pnote:"Amou
 Object.assign(TXT.ar,{pnl:"الربح حاليًا (اليوم)",start:"رصيد البداية (الرصيد − الربح)"});
 Object.assign(TXT.en,{pnl:"Profit now (today)",start:"Start balance (balance − profit)"});
 Object.assign(TXT.en,{tfix:"Fixed factor (× lot)",lfix:"Fixed (factor × lot)",bPng:"PNG",bPdf:"PDF",tfe:"External trades target (fixed)",t67:"Target 67%",t75:"Target 75%",t90:"Target 90%",lnote:"Lot = floor(balance / 10000 × factor). Fixed target = lot × factor rounded to the nearest 10 (Crisis 2 rounds down), as in the Excel sheet. Auto target = base lot × multiplier."});
-const VER="3.8",SYM={XAU:{dg:3,cs:100},BTC:{dg:2,cs:1}};
+Object.assign(TXT.ar,{flows:"صافي إيداع/سحب اليوم",refresh:"تحديث",cfKeyPh:"READ_KEY",cfKeyNeed:"أدخل READ_KEY أولًا",cfOk:"تم التحديث من Cloudflare",cfFail:"فشل التحديث — تم الاحتفاظ بالبيانات الحالية",cfStale:"البيانات ليست من اليوم — تم الاحتفاظ بالبيانات الحالية",start:"رصيد البداية"});
+Object.assign(TXT.en,{flows:"Net deposit/withdrawal today",refresh:"Refresh",cfKeyPh:"READ_KEY",cfKeyNeed:"Enter READ_KEY first",cfOk:"Updated from Cloudflare",cfFail:"Refresh failed — keeping current data",cfStale:"Data is not from today — keeping current data",start:"Start balance (balance − profit − net flows today)"});
+const VER="3.9",SYM={XAU:{dg:3,cs:100},BTC:{dg:2,cs:1}};
 const H=[["New Year","2026-01-01","f"],["MLK Day","2026-01-19","e"],["Presidents Day","2026-02-16","e"],["Good Friday","2026-04-03","f"],["Memorial Day","2026-05-25","e"],["Juneteenth","2026-06-19","e"],["Independence Day","2026-07-03","e"],["Labor Day","2026-09-07","e"],["Thanksgiving","2026-11-26","e"],["Black Friday","2026-11-27","e"],["Christmas Eve","2026-12-24","e"],["Christmas Day","2026-12-25","f"],
 ["New Year","2027-01-01","f"],["MLK Day","2027-01-18","e"],["Presidents Day","2027-02-15","e"],["Good Friday","2027-03-26","f"],["Memorial Day","2027-05-31","e"],["Juneteenth","2027-06-18","e"],["Independence Day","2027-07-05","e"],["Labor Day","2027-09-06","e"],["Thanksgiving","2027-11-25","e"],["Black Friday","2027-11-26","e"],["Christmas Eve","2027-12-24","f"],["Christmas Day","2027-12-25","f"],
 ["New Year","2028-01-01","f"],["MLK Day","2028-01-17","e"],["Presidents Day","2028-02-21","e"],["Good Friday","2028-04-14","f"],["Memorial Day","2028-05-29","e"],["Juneteenth","2028-06-19","e"],["Independence Day","2028-07-04","e"],["Labor Day","2028-09-04","e"],["Thanksgiving","2028-11-23","e"],["Black Friday","2028-11-24","e"],["Christmas Eve","2028-12-24","f"],["Christmas Day","2028-12-25","f"]].map(a=>({n:a[0],d:a[1],s:a[2]}));
-const DEF={lang:"ar",mode:"forex",tab:"acc",start:2000,now:5328.5,dep:3533,date:"2026-10-22",egp:54,eurusd:1.12095,want:0.5,dep0:27.06,reinv:0.7,mdays:0,u:{ac:"EUc",af:"EUR",uc:"USc",uf:"USD"},v:3,cur:"EUR",fx:{EUR:1.12095,GBP:1.3,CHF:1.25},depEgp:2139,tmode:"auto",lf0:10,lf1:7.5,lf2:5,lfg:1,blot:0,am0:40,am1:50,am2:100,aext:200,tf0:30,tf1:50,tf2:70,tfe:0,pnl:0,acct:"cent",lstep:0.01,lmin:0.01,lmax:0,sym:"XAU",dg:3,cs:100,sprd:25,nsp:2,cp0:1000,cp1:1000,cp2:1000,ca0:0,ca1:0,ca2:0,days:[-0.2999,0.0942],hol:H};
+const DEF={lang:"ar",mode:"forex",tab:"acc",start:2000,now:5328.5,dep:3533,date:"2026-10-22",egp:54,eurusd:1.12095,want:0.5,dep0:27.06,reinv:0.7,mdays:0,u:{ac:"EUc",af:"EUR",uc:"USc",uf:"USD"},v:3,cur:"EUR",fx:{EUR:1.12095,GBP:1.3,CHF:1.25},depEgp:2139,tmode:"auto",lf0:10,lf1:7.5,lf2:5,lfg:1,blot:0,am0:40,am1:50,am2:100,aext:200,tf0:30,tf1:50,tf2:70,tfe:0,pnl:0,flows:0,autoSync:0,acct:"cent",lstep:0.01,lmin:0.01,lmax:0,sym:"XAU",dg:3,cs:100,sprd:25,nsp:2,cp0:1000,cp1:1000,cp2:1000,ca0:0,ca1:0,ca2:0,days:[-0.2999,0.0942],hol:H};
 let S=JSON.parse(JSON.stringify(DEF));
 try{const x=JSON.parse(localStorage.getItem("iqn")||"null");if(x)S=Object.assign(S,x,{u:Object.assign(S.u,x.u||{})})}catch(e){}
 if(S.v!==3){for(const k of Object.keys(DEF))if(/^(tmode|lf|blot|am|aext|tf|lstep|lmin|lmax)/.test(k))S[k]=DEF[k];S.v=3}if(S.tab==="lot")S.tab="acc";const save=()=>{try{localStorage.setItem("iqn",JSON.stringify(S))}catch(e){}};
@@ -123,7 +126,7 @@ const fd=d=>String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padSt
 function calc(){
   HS=new Set(S.hol.map(h=>h.d));
   const c={};const DIV=S.acct==="full"?1:100;c.div=DIV;
-  if(S.pnl)S.start=rnd(S.now-S.pnl,2);
+  S.pnl=+S.pnl||0;S.flows=+S.flows||0;if(S.pnl||S.flows||S.autoSync)S.start=rnd(S.now-S.pnl-S.flows,2);
   const rt=S.cur==="USD"?1:S.cur==="EGP"?1/S.egp:(S.fx[S.cur]||1);c.f=trn(1/rt,5);S.dep=rnd(sd(sd(S.depEgp,S.egp),rt)*DIV,2);
   c.usd=sd(S.now,c.f);c.chg=rnd(sd(S.now-S.start,S.start),5);c.pf=S.now-S.start;c.pfU=sd(c.pf,c.f);
   c.depU=sd(S.dep,c.f);c.rc=trn(sd(S.now-S.start,S.start),2);
@@ -175,7 +178,7 @@ const UA={GBP:"جنيه استرليني",GBPc:"سنت جنيه استرليني
 const U=k=>{if(S.acct==="full"){if(k==="ac")k="af";if(k==="uc")k="uf"}return(S.lang==="ar"&&UA[S.u[k]])||S.u[k]};
 const mny=(n,k)=>fmt(n)+" "+U(k);
 const row=(l,v,c="")=>`<tr><td>${l}</td><td class="num ${c}">${v}</td></tr>`;
-const FIELDS=[["start",1],["now",1],["pnl",1],["depEgp",1],["date",0],["egp",1],["want",1],["dep0",1],["reinv",1],["mdays",1]];
+const FIELDS=[["start",1],["now",1],["pnl",1],["flows",1],["depEgp",1],["date",0],["egp",1],["want",1],["dep0",1],["reinv",1],["mdays",1]];
 function buildInputs(){
   let h=`<label>${T("mode")}<select data-k="mode"><option value="forex">${T("forex")}</option><option value="crypto">${T("crypto")}</option></select></label><label>${T("acct")}<select data-k="acct"><option value="cent"${S.acct!=="full"?" selected":""}>${T("acCent")}</option><option value="full"${S.acct==="full"?" selected":""}>${T("acFull")}</option></select></label>`;
   for(const[k,n]of FIELDS)h+=`<label>${T(k)}<input data-k="${k}" ${n?'type="number" step="any"':'type="text" placeholder="'+(S.lang==="ar"?"يوم-شهر-سنة":"dd-mm-yyyy")+'"'} value="${n?S[k]:dmy(S[k])}"></label>`;
@@ -186,15 +189,15 @@ function buildInputs(){
   if(S.cur!=="USD"&&S.cur!=="EGP")h+=`<label>1 ${cn(S.cur)} = ? ${cn("USD")}<input data-fx="1" type="number" step="any" value="${S.fx[S.cur]}"></label>`;
   h+=`<label>${T("lstep")}${ni("lstep")}</label><label>${T("lmin")}${ni("lmin")}</label><label>${T("lmax")}${ni("lmax")}</label><label>${T("csym")}<select data-sym="1"><option value="XAU"${S.sym==="XAU"?" selected":""}>${T("xau")}</option><option value="BTC"${S.sym==="BTC"?" selected":""}>${T("btc")}</option></select></label><label>${T("cdg")}${ni("dg")}</label><label>${T("ccs")}${ni("cs")}</label><label>${T("sprd")}${ni("sprd")}</label><label>${T("nsp")}${ni("nsp")}</label>`+
   `<div class="wrap" style="grid-column:1/-1"><table><tr><th>${T("lotset")}</th><th>${T("lotk")}</th><th>${T("tfix")}</th></tr>`+lr(T("crisis")+" 1",0)+lr(T("crisis")+" 2",1)+lr(T("crisis")+" 3",2)+`</table></div>`;
-  $("#inp").innerHTML=h;{const si=$("#inp [data-k=start]");if(si)si.disabled=!!S.pnl}$("#inp [data-k=mode]").value=S.mode;
+  $("#inp").innerHTML=h;{const si=$("#inp [data-k=start]");if(si)si.disabled=!!(S.pnl||S.flows||S.autoSync)}$("#inp [data-k=mode]").value=S.mode;
   $("#tabs").innerHTML=[["acc","tAcc"],["mod","tMod"],["day","tDay"],["hol","tHol"]].map(([k,t])=>`<button data-t="${k}" class="${S.tab===k?"on":""}">${T(t)}</button>`).join("");
   $("#bAr").className=S.lang==="ar"?"on":"";$("#bEn").className=S.lang==="en"?"on":"";
-  $("#bPng").textContent=T("bPng");$("#bPdf").textContent=T("bPdf");
+  $("#bPng").textContent=T("bPng");$("#bPdf").textContent=T("bPdf");const bs=$("#bSync");if(bs)bs.textContent=T("refresh");const ck=$("#cfKey");if(ck)ck.placeholder=T("cfKeyPh");
   document.documentElement.lang=S.lang;document.documentElement.dir=S.lang==="ar"?"rtl":"ltr";
 }
 const $=s=>document.querySelector(s);
 function render(){
-  const c=calc(),o=$("#out");const si=$("#inp [data-k=start]");if(si){si.disabled=!!S.pnl;if(S.pnl)si.value=S.start}let h="";$("#ver").textContent=(S.lang==="ar"?"إصدار ":"v")+VER+" · "+fd(new Date());
+  const c=calc(),o=$("#out");const si=$("#inp [data-k=start]");if(si){si.disabled=!!(S.pnl||S.flows||S.autoSync);if(S.pnl||S.flows||S.autoSync)si.value=S.start}let h="";$("#ver").textContent=(S.lang==="ar"?"إصدار ":"v")+VER+" · "+fd(new Date());
   if(S.tab==="acc"){
     h=calcHtml(c)+`<div class="cols acc"><div class="card"><h2>${T("tAcc")}</h2><table>`+
     row(T("now"),mny(S.now,"ac"),"y")+row(T("nowUsd"),mny(c.usd,"uc"))+row(T("chg"),pct(c.chg),cls(c.chg))+row(T("profit"),mny(c.pf,"ac"),cls(c.pf))+row(T("profitUsd"),mny(c.pfU,"uc"),cls(c.pf))+
@@ -239,6 +242,7 @@ document.addEventListener("click",e=>{
   else if(t.dataset.x!==undefined){S.hol.splice(+t.dataset.x,1);save();render()}
   else if(t.id==="addH"){S.hol.push({n:"",d:key(new Date()),s:"f"});S.hol.sort((a,b)=>a.d<b.d?-1:1);save();render()}
   else if(t.id==="bAr"||t.id==="bEn"){S.lang=t.id==="bAr"?"ar":"en";save();buildInputs();render()}
+  else if(t.id==="bSync")refreshCloud(t);
   else if(t.id==="bPng"||t.id==="bPdf")exp(t.id==="bPdf");
 });
 function calcHtml(c){
@@ -259,6 +263,29 @@ async function exp(pdf){
     await dl.save({filename:"iqn.pdf",data:P.output("blob")});say("✓");
   }catch(err){say("✗ "+((err&&(err.code||err.message))||err));console.error(err)}
 }
+const CF_READ_KEY="Q7mX2pL9vR4sK8tY3wN6bH1cJ5dF0aE7"; // <-- ضع READ_KEY هنا بين علامتي التنصيص
+const CF_URL="https://iqn-sync.xaladivfx.workers.dev/data";
+async function refreshCloud(btn){
+  const keyEl=$("#cfKey");const rdKey=(CF_READ_KEY&&CF_READ_KEY.trim())?CF_READ_KEY.trim():((keyEl?keyEl.value:"")||localStorage.getItem("iqn_cfkey")||"");
+  if(!rdKey.trim()){say(T("cfKeyNeed"));if(keyEl)keyEl.focus();return}
+  try{localStorage.setItem("iqn_cfkey",rdKey.trim())}catch(e){}
+  if(btn)btn.disabled=true;
+  try{
+    const r=await fetch(CF_URL,{headers:{"X-Key":rdKey.trim()},cache:"no-store"});
+    if(!r.ok)throw new Error("HTTP "+r.status);
+    const d=await r.json();
+    if(!d||d.empty||!isFinite(+d.balance))throw new Error("empty");
+    const sd=String(d.server_day||"").replace(/[./]/g,"-").slice(0,10);
+    if(sd&&sd!==key(new Date())){say(T("cfStale")+" ("+sd+")");return}
+    S.now=rnd(+d.balance,2);S.pnl=rnd(+d.profit_today||0,2);S.flows=rnd(+d.flows_today||0,2);S.autoSync=1;
+    const cur=String(d.currency||"").toUpperCase();
+    if(["EUR","GBP","CHF","USD","EGP"].includes(cur)){S.cur=cur;S.u.ac=cur==="USD"?"USc":cur+"c";S.u.af=cur}
+    save();buildInputs();render();
+    say(T("cfOk")+" · "+new Date().toLocaleTimeString(S.lang==="ar"?"ar-EG":"en-US"));
+  }catch(err){say(T("cfFail")+" ✗ "+((err&&(err.message||err))||err))}
+  finally{if(btn)btn.disabled=false}
+}
+{const ck=$("#cfKey");if(ck){ck.value=localStorage.getItem("iqn_cfkey")||"";ck.addEventListener("change",()=>{try{localStorage.setItem("iqn_cfkey",ck.value.trim())}catch(e){}})}}
 buildInputs();render();
 </script>
 </body>
