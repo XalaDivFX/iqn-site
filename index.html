@@ -18,7 +18,7 @@ body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 AbdoLine,iqn,"I
 h1{font-size:20px;margin:0 0 10px;background:linear-gradient(90deg,#fff,#9fb0c4,#e8eef5);-webkit-background-clip:text;background-clip:text;color:transparent}
 h2{font-size:15px;margin:0 0 8px;color:var(--gd)}
 .card{background:linear-gradient(150deg,#2a3039,var(--pn) 50%,#12161b);box-shadow:inset 0 1px 0 #4a5461;border:1px solid var(--ln);border-radius:10px;padding:12px;margin-bottom:12px}
-.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;padding:10px 12px;background:linear-gradient(150deg,rgba(42,48,57,.88),rgba(26,31,38,.88) 50%,rgba(18,22,27,.88));border:1px solid var(--ln);border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.45),inset 0 1px 0 #4a5461;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
 label{display:flex;flex-direction:column;gap:2px;color:var(--dm);font-size:12px}
 input,select,button{font:inherit;color:var(--tx);background:#0a0c0f;border:1px solid var(--ln);border-radius:6px;padding:6px 8px;min-width:0}
@@ -86,7 +86,9 @@ Object.assign(TXT.en,{pnl:"Profit now (today)",start:"Start balance (balance −
 Object.assign(TXT.en,{tfix:"Fixed factor (× lot)",lfix:"Fixed (factor × lot)",bPng:"PNG",bPdf:"PDF",tfe:"External trades target (fixed)",t67:"Target 67%",t75:"Target 75%",t90:"Target 90%",lnote:"Lot = floor(balance / 10000 × factor). Fixed target = lot × factor rounded to the nearest 10 (Crisis 2 rounds down), as in the Excel sheet. Auto target = base lot × multiplier."});
 Object.assign(TXT.ar,{flows:"صافي إيداع/سحب اليوم",refresh:"تحديث",cfKeyPh:"READ_KEY",cfKeyNeed:"أدخل READ_KEY أولًا",cfOk:"تم التحديث من Cloudflare",cfFail:"فشل التحديث — تم الاحتفاظ بالبيانات الحالية",cfStale:"البيانات ليست من اليوم — تم الاحتفاظ بالبيانات الحالية",start:"رصيد البداية"});
 Object.assign(TXT.en,{flows:"Net deposit/withdrawal today",refresh:"Refresh",cfKeyPh:"READ_KEY",cfKeyNeed:"Enter READ_KEY first",cfOk:"Updated from Cloudflare",cfFail:"Refresh failed — keeping current data",cfStale:"Data is not from today — keeping current data",start:"Start balance (balance − profit − net flows today)"});
-const VER="3.9",SYM={XAU:{dg:3,cs:100},BTC:{dg:2,cs:1}};
+Object.assign(TXT.ar,{fxOk:"أسعار محدّثة:",fxNone:"لم تصل أسعار العملات"});
+Object.assign(TXT.en,{fxOk:"Rates updated:",fxNone:"No currency rates received"});
+const VER="3.10",SYM={XAU:{dg:3,cs:100},BTC:{dg:2,cs:1}};
 const H=[["New Year","2026-01-01","f"],["MLK Day","2026-01-19","e"],["Presidents Day","2026-02-16","e"],["Good Friday","2026-04-03","f"],["Memorial Day","2026-05-25","e"],["Juneteenth","2026-06-19","e"],["Independence Day","2026-07-03","e"],["Labor Day","2026-09-07","e"],["Thanksgiving","2026-11-26","e"],["Black Friday","2026-11-27","e"],["Christmas Eve","2026-12-24","e"],["Christmas Day","2026-12-25","f"],
 ["New Year","2027-01-01","f"],["MLK Day","2027-01-18","e"],["Presidents Day","2027-02-15","e"],["Good Friday","2027-03-26","f"],["Memorial Day","2027-05-31","e"],["Juneteenth","2027-06-18","e"],["Independence Day","2027-07-05","e"],["Labor Day","2027-09-06","e"],["Thanksgiving","2027-11-25","e"],["Black Friday","2027-11-26","e"],["Christmas Eve","2027-12-24","f"],["Christmas Day","2027-12-25","f"],
 ["New Year","2028-01-01","f"],["MLK Day","2028-01-17","e"],["Presidents Day","2028-02-21","e"],["Good Friday","2028-04-14","f"],["Memorial Day","2028-05-29","e"],["Juneteenth","2028-06-19","e"],["Independence Day","2028-07-04","e"],["Labor Day","2028-09-04","e"],["Thanksgiving","2028-11-23","e"],["Black Friday","2028-11-24","e"],["Christmas Eve","2028-12-24","f"],["Christmas Day","2028-12-25","f"]].map(a=>({n:a[0],d:a[1],s:a[2]}));
@@ -276,12 +278,16 @@ async function refreshCloud(btn){
     const d=await r.json();
     if(!d||d.empty||!isFinite(+d.balance))throw new Error("empty");
     const sd=String(d.server_day||"").replace(/[./]/g,"-").slice(0,10);
-    if(sd&&sd!==key(new Date())){say(T("cfStale")+" ("+sd+")");return}
+    let srvToday=key(new Date());
+    if(d.server_time&&d.ts){const srvMs=Date.parse(String(d.server_time).replace(/\./g,"-").replace(" ","T")+"Z");if(isFinite(srvMs)){const est=new Date(Date.now()+(srvMs-(+d.ts)));srvToday=est.getUTCFullYear()+"-"+String(est.getUTCMonth()+1).padStart(2,"0")+"-"+String(est.getUTCDate()).padStart(2,"0")}}
+    if(sd&&sd!==srvToday){say(T("cfStale")+" ("+sd+")");return}
     S.now=rnd(+d.balance,2);S.pnl=rnd(+d.profit_today||0,2);S.flows=rnd(+d.flows_today||0,2);S.autoSync=1;
-    const cur=String(d.currency||"").toUpperCase();
-    if(["EUR","GBP","CHF","USD","EGP"].includes(cur)){S.cur=cur;S.u.ac=cur==="USD"?"USc":cur+"c";S.u.af=cur}
+    // the chosen account currency and unit names are never overwritten; only rates are updated
+    const got=[];
+    for(const k of["EUR","GBP","CHF"]){const v=+(d.fx&&d.fx[k]);if(v>0){S.fx[k]=v;got.push(k)}}
+    const eg=+(d.fx&&d.fx.EGP);if(eg>0){S.egp=eg;got.push("EGP")}
     save();buildInputs();render();
-    say(T("cfOk")+" · "+new Date().toLocaleTimeString(S.lang==="ar"?"ar-EG":"en-US"));
+    say(T("cfOk")+" · "+(got.length?T("fxOk")+" "+got.map(cn).join(S.lang==="ar"?"، ":", "):T("fxNone"))+" · "+new Date().toLocaleTimeString(S.lang==="ar"?"ar-EG":"en-US"));
   }catch(err){say(T("cfFail")+" ✗ "+((err&&(err.message||err))||err))}
   finally{if(btn)btn.disabled=false}
 }
