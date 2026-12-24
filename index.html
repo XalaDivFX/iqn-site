@@ -89,7 +89,7 @@ Object.assign(TXT.en,{flows:"Net deposit/withdrawal today",refresh:"Refresh",cfK
 Object.assign(TXT.ar,{fxOk:"أسعار محدّثة:",fxNone:"لم تصل أسعار العملات"});
 Object.assign(TXT.en,{fxOk:"Rates updated:",fxNone:"No currency rates received"});
 Object.assign(TXT.ar,{noCur:"عملة الحساب لم تصل أو غير مدعومة"});Object.assign(TXT.en,{noCur:"Account currency missing or unsupported"});
-const VER="3.13",SYM={XAU:{dg:3,cs:100},BTC:{dg:2,cs:1}};
+const VER="3.14",SYM={XAU:{dg:3,cs:100},BTC:{dg:2,cs:1}};
 const H=[["New Year","2026-01-01","f"],["MLK Day","2026-01-19","e"],["Presidents Day","2026-02-16","e"],["Good Friday","2026-04-03","f"],["Memorial Day","2026-05-25","e"],["Juneteenth","2026-06-19","e"],["Independence Day","2026-07-03","e"],["Labor Day","2026-09-07","e"],["Thanksgiving","2026-11-26","e"],["Black Friday","2026-11-27","e"],["Christmas Eve","2026-12-24","e"],["Christmas Day","2026-12-25","f"],
 ["New Year","2027-01-01","f"],["MLK Day","2027-01-18","e"],["Presidents Day","2027-02-15","e"],["Good Friday","2027-03-26","f"],["Memorial Day","2027-05-31","e"],["Juneteenth","2027-06-18","e"],["Independence Day","2027-07-05","e"],["Labor Day","2027-09-06","e"],["Thanksgiving","2027-11-25","e"],["Black Friday","2027-11-26","e"],["Christmas Eve","2027-12-24","f"],["Christmas Day","2027-12-25","f"],
 ["New Year","2028-01-01","f"],["MLK Day","2028-01-17","e"],["Presidents Day","2028-02-21","e"],["Good Friday","2028-04-14","f"],["Memorial Day","2028-05-29","e"],["Juneteenth","2028-06-19","e"],["Independence Day","2028-07-04","e"],["Labor Day","2028-09-04","e"],["Thanksgiving","2028-11-23","e"],["Black Friday","2028-11-24","e"],["Christmas Eve","2028-12-24","f"],["Christmas Day","2028-12-25","f"]].map(a=>({n:a[0],d:a[1],s:a[2]}));
@@ -306,6 +306,99 @@ async function refreshCloud(btn){
 }
 {const ck=$("#cfKey");if(ck){ck.value=localStorage.getItem("iqn_cfkey")||"";ck.addEventListener("change",()=>{try{localStorage.setItem("iqn_cfkey",ck.value.trim())}catch(e){}})}}
 buildInputs();render();
+</script>
+<!-- ثلج ورجل ثلج: الصق الكتلة دي قبل </body> -->
+<script>
+(()=>{
+const card=document.querySelector("#inp").closest(".card");
+card.style.marginTop="90px";                       // مساحة لرجل الثلج
+const cv=document.createElement("canvas"),g=cv.getContext("2d");
+cv.style.cssText="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60";
+document.body.appendChild(cv);
+const btn=document.createElement("button");
+document.querySelector(".bar").appendChild(btn);
+let on=!matchMedia("(prefers-reduced-motion:reduce)").matches;
+try{const v=localStorage.getItem("iqn_snow");if(v)on=v==="1"}catch(e){}
+const label=()=>btn.textContent=on?"❄ إيقاف الثلج":"❄ تشغيل الثلج";label();
+btn.onclick=()=>{on=!on;label();try{localStorage.setItem("iqn_snow",on?"1":"0")}catch(e){}};
+
+let W,H,pile=[],flakes=[],balls=[],held=null,hist=[];
+const STEP=4,MAX=18;
+function size(){const d=devicePixelRatio||1;W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0)}
+addEventListener("resize",size);size();
+for(let i=0;i<Math.min(140,W/8);i++)flakes.push({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*2.2,v:.5+Math.random(),p:Math.random()*7});
+
+const hAt=x=>pile[Math.floor(x/STEP)]||0;
+function add(x,a,spread){const c=Math.floor(x/STEP);for(let i=-spread;i<=spread;i++){const k=c+i;if(k>=0&&k<pile.length)pile[k]=Math.max(0,Math.min(MAX,pile[k]+a*(1-Math.abs(i)/(spread+1))))}}
+const local=e=>{const r=card.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+function hit(p){
+  for(let i=balls.length-1;i>=0;i--){const b=balls[i];if(Math.hypot(b.x-p.x,b.y-p.y)<b.r+4)return b}
+  return null}
+const onPile=p=>p.x>0&&p.x<card.offsetWidth&&p.y<=2&&p.y>-hAt(p.x)-6&&hAt(p.x)>2;
+
+addEventListener("pointerdown",e=>{
+  if(!on)return;const p=local(e);let b=hit(p);
+  if(!b&&onPile(p)){b={x:p.x,y:p.y,r:9,vx:0,vy:0,lvl:0};balls.push(b);add(p.x,-6,4)}
+  if(!b)return;e.preventDefault();
+  balls.forEach(o=>{if(o!==b&&o.lvl>b.lvl&&Math.abs(o.x-b.x)<b.r+o.r)o.fly=true});
+  held=b;b.fly=false;hist=[{...p,t:e.timeStamp}];
+});
+addEventListener("pointermove",e=>{
+  if(!held)return;const p=local(e);
+  if(onPile(p)&&held.r<30){held.r+=.35;add(p.x,-.8,3)}   // دحرجة على الثلج = تكبر
+  held.x=p.x;held.y=p.y;hist.push({...p,t:e.timeStamp});if(hist.length>5)hist.shift();
+});
+const drop=e=>{
+  if(!held)return;const a=hist[0],p=local(e),dt=Math.max(16,e.timeStamp-a.t);
+  held.vx=(p.x-a.x)/dt*14;held.vy=(p.y-a.y)/dt*14;held.fly=true;held=null};
+addEventListener("pointerup",drop);addEventListener("pointercancel",drop);
+addEventListener("touchstart",e=>{if(!on)return;const p=local(e.touches[0]);if(hit(p)||onPile(p))e.preventDefault()},{passive:false});
+
+function land(b){
+  let y=-hAt(b.x)*.6-b.r,lvl=0;
+  for(const o of balls){if(o===b||o.fly||o===held)continue;
+    if(Math.abs(o.x-b.x)<o.r*.9&&b.y<o.y){const t=o.y-(o.r+b.r)*.82;if(t<y){y=t;lvl=o.lvl+1;b.base=o}}}
+  if(b.y<y)return;
+  if(b.vy>11){add(b.x,8,6);balls.splice(balls.indexOf(b),1);return}   // رمية قوية = تتفتت
+  b.y=y;b.lvl=lvl;b.fly=false;b.vx=b.vy=0;if(lvl)b.x+=(b.base.x-b.x)*.6;
+}
+function circle(x,y,r,c){g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
+function line(a,b,c,d){g.beginPath();g.moveTo(a,b);g.lineTo(c,d);g.stroke()}
+function face(x,y,r){
+  circle(x-r*.35,y-r*.25,r*.13,"#111");circle(x+r*.35,y-r*.25,r*.13,"#111");
+  g.fillStyle="#ff8a1f";g.beginPath();g.moveTo(x,y-r*.05);g.lineTo(x+r*1.1,y+r*.15);g.lineTo(x,y+r*.25);g.fill();
+  g.fillStyle="#c0392b";g.fillRect(x-r*.9,y+r*.75,r*1.8,r*.3);
+  g.fillStyle="#111";g.fillRect(x-r*1.05,y-r*.95,r*2.1,r*.22);g.fillRect(x-r*.65,y-r*1.75,r*1.3,r*.85);
+}
+function frame(t){
+  requestAnimationFrame(frame);g.clearRect(0,0,W,H);if(!on)return;
+  const R=card.getBoundingClientRect(),n=Math.ceil(R.width/STEP);
+  if(pile.length!==n)pile=Array(n).fill(0);
+  for(const f of flakes){
+    const oy=f.y;f.y+=f.v;f.x+=Math.sin(t/900+f.p)*.35;
+    const x=f.x-R.left,top=R.top-hAt(x);
+    if(x>6&&x<R.width-6&&oy<=top&&f.y>top){add(x,f.r*.45,2);f.y=-5;f.x=Math.random()*W}
+    if(f.y>H){f.y=-5;f.x=Math.random()*W}
+    circle(f.x,f.y,f.r,"rgba(255,255,255,.85)");
+  }
+  g.fillStyle="#eef4fb";g.beginPath();g.moveTo(R.left+4,R.top+1);
+  pile.forEach((h,i)=>g.lineTo(R.left+i*STEP,R.top-h+1));
+  g.lineTo(R.right-4,R.top+1);g.fill();
+  for(const b of [...balls]){
+    if(b!==held){
+      if(!b.fly&&b.lvl&&(!balls.includes(b.base)||b.base.fly||b.base===held))b.fly=true;
+      if(b.fly){b.vy+=.5;b.x+=b.vx;b.y+=b.vy;
+        if(b.x>0&&b.x<R.width){if(b.vy>0)land(b)}
+        else if(R.top+b.y>H+60)balls.splice(balls.indexOf(b),1)}
+    }
+    const x=R.left+b.x,y=R.top+b.y;
+    circle(x,y,b.r,"#f8fbff");g.strokeStyle="#b9c8da";g.lineWidth=1;g.stroke();
+    if(b.lvl===1&&!b.fly){g.strokeStyle="#8a5a2b";g.lineWidth=3;line(x-b.r,y,x-b.r-18,y-12);line(x+b.r,y,x+b.r+18,y-12)}
+  }
+  for(const b of balls)if(b.lvl>=2&&!b.fly&&b!==held)face(R.left+b.x,R.top+b.y,b.r);
+}
+requestAnimationFrame(frame);
+})();
 </script>
 </body>
 </html>
