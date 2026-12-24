@@ -89,7 +89,7 @@ Object.assign(TXT.en,{flows:"Net deposit/withdrawal today",refresh:"Refresh",cfK
 Object.assign(TXT.ar,{fxOk:"أسعار محدّثة:",fxNone:"لم تصل أسعار العملات"});
 Object.assign(TXT.en,{fxOk:"Rates updated:",fxNone:"No currency rates received"});
 Object.assign(TXT.ar,{noCur:"عملة الحساب لم تصل أو غير مدعومة"});Object.assign(TXT.en,{noCur:"Account currency missing or unsupported"});
-const VER="3.12",SYM={XAU:{dg:3,cs:100},BTC:{dg:2,cs:1}};
+const VER="3.13",SYM={XAU:{dg:3,cs:100},BTC:{dg:2,cs:1}};
 const H=[["New Year","2026-01-01","f"],["MLK Day","2026-01-19","e"],["Presidents Day","2026-02-16","e"],["Good Friday","2026-04-03","f"],["Memorial Day","2026-05-25","e"],["Juneteenth","2026-06-19","e"],["Independence Day","2026-07-03","e"],["Labor Day","2026-09-07","e"],["Thanksgiving","2026-11-26","e"],["Black Friday","2026-11-27","e"],["Christmas Eve","2026-12-24","e"],["Christmas Day","2026-12-25","f"],
 ["New Year","2027-01-01","f"],["MLK Day","2027-01-18","e"],["Presidents Day","2027-02-15","e"],["Good Friday","2027-03-26","f"],["Memorial Day","2027-05-31","e"],["Juneteenth","2027-06-18","e"],["Independence Day","2027-07-05","e"],["Labor Day","2027-09-06","e"],["Thanksgiving","2027-11-25","e"],["Black Friday","2027-11-26","e"],["Christmas Eve","2027-12-24","f"],["Christmas Day","2027-12-25","f"],
 ["New Year","2028-01-01","f"],["MLK Day","2028-01-17","e"],["Presidents Day","2028-02-21","e"],["Good Friday","2028-04-14","f"],["Memorial Day","2028-05-29","e"],["Juneteenth","2028-06-19","e"],["Independence Day","2028-07-04","e"],["Labor Day","2028-09-04","e"],["Thanksgiving","2028-11-23","e"],["Black Friday","2028-11-24","e"],["Christmas Eve","2028-12-24","f"],["Christmas Day","2028-12-25","f"]].map(a=>({n:a[0],d:a[1],s:a[2]}));
@@ -297,7 +297,8 @@ async function refreshCloud(btn){
     const a=readAcct(d);if(a.cur)applyAcct(a);
     const got=[];
     for(const k of["EUR","GBP","CHF"]){const v=+(d.fx&&d.fx[k]);if(v>0){S.fx[k]=v;got.push(k)}}
-    const eg=+(d.fx&&d.fx.EGP); // the EA sends the Bid priceif(eg>0){S.egp=eg;got.push("EGP")}
+    const eg=+(d.fx&&d.fx.EGP); 
+    if(eg>0){S.egp=eg;got.push("EGP")}
     save();buildInputs();render();
     say(T("cfOk")+" · "+(a.cur?cn(a.cur)+" ("+T(a.acct==="cent"?"acCent":"acFull")+")":T("noCur")+(a.raw?" "+a.raw:""))+" · "+(got.length?T("fxOk")+" "+got.map(cn).join(S.lang==="ar"?"، ":", "):T("fxNone"))+" · "+new Date().toLocaleTimeString(S.lang==="ar"?"ar-EG":"en-US"));
   }catch(err){say(T("cfFail")+" ✗ "+((err&&(err.message||err))||err))}
