@@ -88,7 +88,8 @@ Object.assign(TXT.ar,{flows:"صافي إيداع/سحب اليوم",refresh:"ت�
 Object.assign(TXT.en,{flows:"Net deposit/withdrawal today",refresh:"Refresh",cfKeyPh:"READ_KEY",cfKeyNeed:"Enter READ_KEY first",cfOk:"Updated from Cloudflare",cfFail:"Refresh failed — keeping current data",cfStale:"Data is not from today — keeping current data",start:"Start balance (balance − profit − net flows today)"});
 Object.assign(TXT.ar,{fxOk:"أسعار محدّثة:",fxNone:"لم تصل أسعار العملات"});
 Object.assign(TXT.en,{fxOk:"Rates updated:",fxNone:"No currency rates received"});
-const VER="3.10",SYM={XAU:{dg:3,cs:100},BTC:{dg:2,cs:1}};
+Object.assign(TXT.ar,{noCur:"عملة الحساب لم تصل أو غير مدعومة"});Object.assign(TXT.en,{noCur:"Account currency missing or unsupported"});
+const VER="3.12",SYM={XAU:{dg:3,cs:100},BTC:{dg:2,cs:1}};
 const H=[["New Year","2026-01-01","f"],["MLK Day","2026-01-19","e"],["Presidents Day","2026-02-16","e"],["Good Friday","2026-04-03","f"],["Memorial Day","2026-05-25","e"],["Juneteenth","2026-06-19","e"],["Independence Day","2026-07-03","e"],["Labor Day","2026-09-07","e"],["Thanksgiving","2026-11-26","e"],["Black Friday","2026-11-27","e"],["Christmas Eve","2026-12-24","e"],["Christmas Day","2026-12-25","f"],
 ["New Year","2027-01-01","f"],["MLK Day","2027-01-18","e"],["Presidents Day","2027-02-15","e"],["Good Friday","2027-03-26","f"],["Memorial Day","2027-05-31","e"],["Juneteenth","2027-06-18","e"],["Independence Day","2027-07-05","e"],["Labor Day","2027-09-06","e"],["Thanksgiving","2027-11-25","e"],["Black Friday","2027-11-26","e"],["Christmas Eve","2027-12-24","f"],["Christmas Day","2027-12-25","f"],
 ["New Year","2028-01-01","f"],["MLK Day","2028-01-17","e"],["Presidents Day","2028-02-21","e"],["Good Friday","2028-04-14","f"],["Memorial Day","2028-05-29","e"],["Juneteenth","2028-06-19","e"],["Independence Day","2028-07-04","e"],["Labor Day","2028-09-04","e"],["Thanksgiving","2028-11-23","e"],["Black Friday","2028-11-24","e"],["Christmas Eve","2028-12-24","f"],["Christmas Day","2028-12-25","f"]].map(a=>({n:a[0],d:a[1],s:a[2]}));
@@ -176,7 +177,7 @@ function calc(){
   c.mods=[["m1",mk(S.want,S.want*S.reinv)],["m2",mk(c.chg,c.chg*S.reinv)],["m3",mk(rl,trn(rl*S.reinv,2))],["m4",mk(r6,trn(r6*S.reinv,2))]];
   return c}
 // ---- ui
-const UA={GBP:"جنيه استرليني",GBPc:"سنت جنيه استرليني",CHF:"فرنك سويسري",CHFc:"سنت فرنك سويسري",EGP:"جنيه مصري",EGPc:"سنت جنيه مصري",EUR:"يورو",USD:"دولار",EUc:"سنت يورو",USc:"سنت دولار"};
+const UA={GBP:"جنيه استرليني",GBPc:"سنت جنيه استرليني",CHF:"فرنك سويسري",CHFc:"سنت فرنك سويسري",CHc:"سنت فرنك سويسري",EGP:"جنيه مصري",EGPc:"سنت جنيه مصري",EUR:"يورو",USD:"دولار",EUc:"سنت يورو",USc:"سنت دولار"};
 const U=k=>{if(S.acct==="full"){if(k==="ac")k="af";if(k==="uc")k="uf"}return(S.lang==="ar"&&UA[S.u[k]])||S.u[k]};
 const mny=(n,k)=>fmt(n)+" "+U(k);
 const row=(l,v,c="")=>`<tr><td>${l}</td><td class="num ${c}">${v}</td></tr>`;
@@ -187,7 +188,7 @@ function buildInputs(){
   for(const[k,u]of[["uAc","ac"],["uAf","af"],["uUc","uc"],["uUf","uf"]])h+=`<label>${T(k)}<input data-u="${u}" value="${S.u[u]}" maxlength="6"></label>`;
   const ni=k=>`<input data-k="${k}" type="number" step="any" value="${S[k]}">`;
   const lr=(n,i)=>`<tr><td>${n}</td><td>${ni("lf"+i)}</td><td>${ni("tf"+i)}</td></tr>`;
-  h+=`<label>${T("cur")}<select data-cur="1">${["EUR","GBP","CHF","USD","EGP"].map(x=>`<option value="${x}"${S.cur===x?" selected":""}>${cn(x)}</option>`).join("")}</select></label>`;
+  h+=`<label>${T("cur")}<select data-cur="1">${["EUR","GBP","CHF","USD"].map(x=>`<option value="${x}"${S.cur===x?" selected":""}>${cn(x)}</option>`).join("")}</select></label>`;
   if(S.cur!=="USD"&&S.cur!=="EGP")h+=`<label>1 ${cn(S.cur)} = ? ${cn("USD")}<input data-fx="1" type="number" step="any" value="${S.fx[S.cur]}"></label>`;
   h+=`<label>${T("lstep")}${ni("lstep")}</label><label>${T("lmin")}${ni("lmin")}</label><label>${T("lmax")}${ni("lmax")}</label><label>${T("csym")}<select data-sym="1"><option value="XAU"${S.sym==="XAU"?" selected":""}>${T("xau")}</option><option value="BTC"${S.sym==="BTC"?" selected":""}>${T("btc")}</option></select></label><label>${T("cdg")}${ni("dg")}</label><label>${T("ccs")}${ni("cs")}</label><label>${T("sprd")}${ni("sprd")}</label><label>${T("nsp")}${ni("nsp")}</label>`+
   `<div class="wrap" style="grid-column:1/-1"><table><tr><th>${T("lotset")}</th><th>${T("lotk")}</th><th>${T("tfix")}</th></tr>`+lr(T("crisis")+" 1",0)+lr(T("crisis")+" 2",1)+lr(T("crisis")+" 3",2)+`</table></div>`;
@@ -235,7 +236,7 @@ document.addEventListener("input",e=>{
 document.addEventListener("change",e=>{
   const t=e.target;
   if(t.dataset.sym){S.sym=t.value;S.dg=SYM[S.sym].dg;S.cs=SYM[S.sym].cs;save();buildInputs();render();return}
-  if(t.dataset.cur){S.cur=t.value;S.u.ac=t.value==="USD"?"USc":t.value+"c";S.u.af=t.value;save();buildInputs();render()}else if(t.dataset.i!==undefined&&!t.dataset.h){const i=+t.dataset.i,v=t.value.trim();if(v==="")S.days.length=i;else S.days[i]=parseFloat(v)/100;save();render()}
+  if(t.dataset.cur){S.cur=t.value;S.u.ac=CENT[t.value];S.u.af=t.value;save();buildInputs();render()}else if(t.dataset.i!==undefined&&!t.dataset.h){const i=+t.dataset.i,v=t.value.trim();if(v==="")S.days.length=i;else S.days[i]=parseFloat(v)/100;save();render()}
   else if(t.dataset.h){S.hol[+t.dataset.i][t.dataset.h]=t.value;if(t.dataset.h==="d"){S.hol.sort((a,b)=>a.d<b.d?-1:1)}save();render()}
 });
 document.addEventListener("click",e=>{
@@ -267,6 +268,16 @@ async function exp(pdf){
 }
 const CF_READ_KEY="Q7mX2pL9vR4sK8tY3wN6bH1cJ5dF0aE7"; // <-- ضع READ_KEY هنا بين علامتي التنصيص
 const CF_URL="https://iqn-sync.xaladivfx.workers.dev/data";
+const CENT={EUR:"EUc",GBP:"GBPc",USD:"USc",CHF:"CHc"};
+// account code from MT5: EUC / GBC / USC / CHC = cent, EUR / GBP / USD / CHF = full
+function readAcct(d){
+  const raw=String(d.currency||d.account_currency||d.acc_currency||d.ccy||"").trim().toUpperCase();
+  if(raw==="GBC")return{cur:"GBP",acct:"cent"};
+  for(const k in CENT){if(raw===CENT[k].toUpperCase())return{cur:k,acct:"cent"};if(raw===k)return{cur:k,acct:"full"}}
+  return{raw}}
+function applyAcct(a){S.cur=a.cur;S.acct=a.acct;S.u.ac=CENT[a.cur];S.u.af=a.cur;S.u.uc="USc";S.u.uf="USD"}
+// saved settings from older versions may hold a removed currency or unit name
+{if(!CENT[S.cur])S.cur="EUR";S.u.ac=CENT[S.cur];S.u.af=S.cur}
 async function refreshCloud(btn){
   const keyEl=$("#cfKey");const rdKey=(CF_READ_KEY&&CF_READ_KEY.trim())?CF_READ_KEY.trim():((keyEl?keyEl.value:"")||localStorage.getItem("iqn_cfkey")||"");
   if(!rdKey.trim()){say(T("cfKeyNeed"));if(keyEl)keyEl.focus();return}
@@ -282,12 +293,13 @@ async function refreshCloud(btn){
     if(d.server_time&&d.ts){const srvMs=Date.parse(String(d.server_time).replace(/\./g,"-").replace(" ","T")+"Z");if(isFinite(srvMs)){const est=new Date(Date.now()+(srvMs-(+d.ts)));srvToday=est.getUTCFullYear()+"-"+String(est.getUTCMonth()+1).padStart(2,"0")+"-"+String(est.getUTCDate()).padStart(2,"0")}}
     if(sd&&sd!==srvToday){say(T("cfStale")+" ("+sd+")");return}
     S.now=rnd(+d.balance,2);S.pnl=rnd(+d.profit_today||0,2);S.flows=rnd(+d.flows_today||0,2);S.autoSync=1;
-    // the chosen account currency and unit names are never overwritten; only rates are updated
+    // account currency and type follow MT5
+    const a=readAcct(d);if(a.cur)applyAcct(a);
     const got=[];
     for(const k of["EUR","GBP","CHF"]){const v=+(d.fx&&d.fx[k]);if(v>0){S.fx[k]=v;got.push(k)}}
-    const eg=+(d.fx&&d.fx.EGP);if(eg>0){S.egp=eg;got.push("EGP")}
+    const eg=+(d.fx&&d.fx.EGP); // the EA sends the Bid priceif(eg>0){S.egp=eg;got.push("EGP")}
     save();buildInputs();render();
-    say(T("cfOk")+" · "+(got.length?T("fxOk")+" "+got.map(cn).join(S.lang==="ar"?"، ":", "):T("fxNone"))+" · "+new Date().toLocaleTimeString(S.lang==="ar"?"ar-EG":"en-US"));
+    say(T("cfOk")+" · "+(a.cur?cn(a.cur)+" ("+T(a.acct==="cent"?"acCent":"acFull")+")":T("noCur")+(a.raw?" "+a.raw:""))+" · "+(got.length?T("fxOk")+" "+got.map(cn).join(S.lang==="ar"?"، ":", "):T("fxNone"))+" · "+new Date().toLocaleTimeString(S.lang==="ar"?"ar-EG":"en-US"));
   }catch(err){say(T("cfFail")+" ✗ "+((err&&(err.message||err))||err))}
   finally{if(btn)btn.disabled=false}
 }
