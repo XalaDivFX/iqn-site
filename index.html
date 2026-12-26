@@ -89,7 +89,7 @@ Object.assign(TXT.en,{flows:"Net deposit/withdrawal today",refresh:"Refresh",cfK
 Object.assign(TXT.ar,{fxOk:"أسعار محدّثة:",fxNone:"لم تصل أسعار العملات"});
 Object.assign(TXT.en,{fxOk:"Rates updated:",fxNone:"No currency rates received"});
 Object.assign(TXT.ar,{noCur:"عملة الحساب لم تصل أو غير مدعومة"});Object.assign(TXT.en,{noCur:"Account currency missing or unsupported"});
-const VER="3.14",SYM={XAU:{dg:3,cs:100},BTC:{dg:2,cs:1}};
+const VER="3.15",SYM={XAU:{dg:3,cs:100},BTC:{dg:2,cs:1}};
 const H=[["New Year","2026-01-01","f"],["MLK Day","2026-01-19","e"],["Presidents Day","2026-02-16","e"],["Good Friday","2026-04-03","f"],["Memorial Day","2026-05-25","e"],["Juneteenth","2026-06-19","e"],["Independence Day","2026-07-03","e"],["Labor Day","2026-09-07","e"],["Thanksgiving","2026-11-26","e"],["Black Friday","2026-11-27","e"],["Christmas Eve","2026-12-24","e"],["Christmas Day","2026-12-25","f"],
 ["New Year","2027-01-01","f"],["MLK Day","2027-01-18","e"],["Presidents Day","2027-02-15","e"],["Good Friday","2027-03-26","f"],["Memorial Day","2027-05-31","e"],["Juneteenth","2027-06-18","e"],["Independence Day","2027-07-05","e"],["Labor Day","2027-09-06","e"],["Thanksgiving","2027-11-25","e"],["Black Friday","2027-11-26","e"],["Christmas Eve","2027-12-24","f"],["Christmas Day","2027-12-25","f"],
 ["New Year","2028-01-01","f"],["MLK Day","2028-01-17","e"],["Presidents Day","2028-02-21","e"],["Good Friday","2028-04-14","f"],["Memorial Day","2028-05-29","e"],["Juneteenth","2028-06-19","e"],["Independence Day","2028-07-04","e"],["Labor Day","2028-09-04","e"],["Thanksgiving","2028-11-23","e"],["Black Friday","2028-11-24","e"],["Christmas Eve","2028-12-24","f"],["Christmas Day","2028-12-25","f"]].map(a=>({n:a[0],d:a[1],s:a[2]}));
@@ -131,6 +131,8 @@ function calc(){
   const c={};const DIV=S.acct==="full"?1:100;c.div=DIV;
   S.pnl=+S.pnl||0;S.flows=+S.flows||0;if(S.pnl||S.flows||S.autoSync)S.start=rnd(S.now-S.pnl-S.flows,2);
   const rt=S.cur==="USD"?1:S.cur==="EGP"?1/S.egp:(S.fx[S.cur]||1);c.f=trn(1/rt,5);S.dep=rnd(sd(sd(S.depEgp,S.egp),rt)*DIV,2);
+  // أول يوم إيداع: لا يوجد رصيد سابق، فرصيد البداية = إيداع اليوم الفعلي، أو خانة الإيداع لو لم يصل
+  if((S.pnl||S.flows||S.autoSync)&&S.start<=0)S.start=S.flows>0?S.flows:S.dep;
   c.usd=sd(S.now,c.f);c.chg=rnd(sd(S.now-S.start,S.start),5);c.pf=S.now-S.start;c.pfU=sd(c.pf,c.f);
   c.depU=sd(S.dep,c.f);c.rc=trn(sd(S.now-S.start,S.start),2);
   c.tot=S.now/DIV;c.totU=sd(c.tot,c.f);
